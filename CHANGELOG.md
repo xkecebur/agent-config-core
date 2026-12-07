@@ -5,6 +5,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-07
+
 ### Added
 - README: security scan section with NVIDIA SkillSpector results (static analysis,
   no malicious content, all findings reviewed as false positives)
@@ -125,5 +127,6 @@ First public release. Extracted from a working single-agent setup and generalise
   Micronaut, Vert.x, Helidon, and Ktor entries are researched rather than lived, and stay
   limited to detection markers and each framework's known failure modes.
 
-[Unreleased]: https://github.com/xkecebur/agent-config-core/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/xkecebur/agent-config-core/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/xkecebur/agent-config-core/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/xkecebur/agent-config-core/releases/tag/v0.1.0
