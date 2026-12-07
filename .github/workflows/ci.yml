@@ -18,6 +18,11 @@ permissions:
 
 env:
   GITLEAKS_VERSION: "8.30.1"
+  # From gitleaks_${GITLEAKS_VERSION}_checksums.txt on the release page
+  GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+  SHFMT_VERSION: "3.13.1"
+  # mvdan/sh publishes no checksum file; pinned from the release asset at bump time
+  SHFMT_SHA256: "fb096c5d1ac6beabbdbaa2874d025badb03ee07929f0c9ff67563ce8c75398b1"
 
 jobs:
   validate:
@@ -30,6 +35,7 @@ jobs:
         run: |
           curl -sSfL -o /tmp/gitleaks.tar.gz \
             "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  /tmp/gitleaks.tar.gz" | sha256sum -c -
           tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
           sudo install -m 0755 /tmp/gitleaks /usr/local/bin/gitleaks
           gitleaks version
@@ -40,7 +46,8 @@ jobs:
       - name: Shell format check
         run: |
           curl -sSfL -o /tmp/shfmt \
-            "https://github.com/mvdan/sh/releases/download/v3.13.1/shfmt_v3.13.1_linux_amd64"
+            "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/shfmt_v${SHFMT_VERSION}_linux_amd64"
+          echo "${SHFMT_SHA256}  /tmp/shfmt" | sha256sum -c -
           sudo install -m 0755 /tmp/shfmt /usr/local/bin/shfmt
           shfmt -d scripts/*.sh hooks/*.sh hooks/git/pre-commit
 
