@@ -5,6 +5,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- README: security scan section with NVIDIA SkillSpector results (static analysis,
+  no malicious content, all findings reviewed as false positives)
+
 ## [0.1.0] - 2026-10-18
 
 First public release. Extracted from a working single-agent setup and generalised.
