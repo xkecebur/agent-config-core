@@ -5,6 +5,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- README: security scan redone on v0.2.0 with SkillSpector v2.14.0 (41 findings, all false
+  positives), now including the raw scores and the scanner's partial coverage
+
 ## [0.2.0] - 2026-12-30
 
 ### Security
