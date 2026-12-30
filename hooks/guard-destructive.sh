@@ -15,7 +15,7 @@ matched=""
 
 check() {
 	# $1 = extended regex (case-insensitive), $2 = label
-	printf '%s' "$cmd" | grep -Eiq "$1" && matched="$2"
+	grep -Eiq "$1" <<<"$cmd" && matched="$2"
 }
 
 # --- Database ---
@@ -44,9 +44,14 @@ check '\b(drop|truncate)[[:space:]]+(table|database|schema)\b' "destructive DDL 
 
 [ -n "$matched" ] || exit 0
 
+# Linux caps a single argument at 128 KB. Passing a longer command to jq would fail, and a
+# guard that fails here lets the command through without asking.
+shown=${cmd:0:500}
+[ "${#cmd}" -le 500 ] || shown="${shown} [... truncated]"
+
 reason="Detected a destructive or hard-to-undo command: ${matched}.
 
-  ${cmd}
+  ${shown}
 
 Confirm if the target is your own lab or staging environment. For production, make sure a verified backup exists."
 

@@ -200,6 +200,70 @@ else
 	no "guard-destructive.sh blocked 'ls -la'"
 fi
 
+# A match early in a very long command must still be seen. Piping into `grep -q` under
+# pipefail loses it: grep exits first, the writer gets SIGPIPE, and that reads as no match.
+long=$(jq -nc '{tool_name:"Bash",tool_input:{command:("terraform destroy\n" + ("# padding\n" * 40000))}}')
+decision=$(./hooks/guard-destructive.sh <<<"$long" | jq -r '.hookSpecificOutput.permissionDecision // empty')
+if [ "$decision" = "ask" ]; then
+	ok "guard-destructive.sh asks when the command is very long"
+else
+	no "guard-destructive.sh missed a match in a very long command"
+fi
+
+# Module loader: run it against a fake HOME so the result does not depend on this machine.
+lm="$tmp/lm"
+mkdir -p "$lm/tmp"
+missing=0
+while read -r kind _ module _; do
+	case "$kind" in "" | "#"*) continue ;; esac
+	if [ ! -f "core/modules/$module.md" ]; then
+		no "load-modules.conf names unknown module '$module'"
+		missing=1
+	fi
+	mkdir -p "$lm/.claude/skills/$module" && : >"$lm/.claude/skills/$module/SKILL.md"
+done <hooks/load-modules.conf
+[ "$missing" -eq 0 ] && ok "load-modules.conf names only existing modules"
+
+lm_case() { # lm_case <label> <expected decision> <payload>
+	local got
+	got=$(HOME="$lm" TMPDIR="$lm/tmp" ./hooks/load-modules.sh <<<"$3" |
+		jq -r '.hookSpecificOutput | .permissionDecision // (if .additionalContext then "remind" else empty end)')
+	if [ "$got" = "$2" ]; then
+		ok "load-modules.sh $1"
+	else
+		no "load-modules.sh $1: got '$got', expected '$2'"
+	fi
+}
+printf '{"name":"Skill","input":{"skill":"java-backend"}}\n' >"$lm/loaded.jsonl"
+
+lm_case "holds a Java read until the module is loaded" deny \
+	'{"session_id":"a","tool_name":"Read","tool_input":{"file_path":"/p/A.java"}}'
+lm_case "passes once the module is loaded" "" \
+	"{\"session_id\":\"b\",\"transcript_path\":\"$lm/loaded.jsonl\",\"tool_name\":\"Edit\",\"tool_input\":{\"file_path\":\"/p/A.java\"}}"
+lm_case "only reminds a subagent" remind \
+	'{"session_id":"a","agent_id":"x","tool_name":"Read","tool_input":{"file_path":"/p/A.java"}}'
+lm_case "ignores file names inside a heredoc body" "" \
+	'{"session_id":"c","tool_name":"Bash","tool_input":{"command":"cat <<EOF\nA.java\nEOF"}}'
+lm_case "ignores unrelated work" "" \
+	'{"session_id":"d","tool_name":"Bash","tool_input":{"command":"git status"}}'
+lm_case "ignores an ordinary prompt" "" \
+	'{"session_id":"e","hook_event_name":"UserPromptSubmit","prompt":"Set the git timeout to 30s"}'
+lm_case "recognises a problem report" remind \
+	'{"session_id":"f","hook_event_name":"UserPromptSubmit","prompt":"Why is checkout failing?"}'
+lm_case "holds the first call after a problem report" deny \
+	'{"session_id":"f","tool_name":"Bash","tool_input":{"command":"ls"}}'
+lm_case "fails open on a malformed payload" "" 'not json'
+
+# A module that never loads must not trap the session: age the last hold twice, then pass.
+for _ in 1 2; do
+	printf '%s 0\n' "$(cut -d' ' -f1 "$lm"/tmp/load-modules-*/a.main.java-backend.hold)" >"$lm/aged"
+	cp "$lm/aged" "$(echo "$lm"/tmp/load-modules-*/a.main.java-backend.hold)"
+	HOME="$lm" TMPDIR="$lm/tmp" ./hooks/load-modules.sh >/dev/null \
+		<<<'{"session_id":"a","tool_name":"Read","tool_input":{"file_path":"/p/A.java"}}'
+done
+lm_case "gives up holding after two rounds" "" \
+	'{"session_id":"a","tool_name":"Read","tool_input":{"file_path":"/p/A.java"}}'
+
 # Secret guard: a real secret must be denied, a clean tree must pass.
 # The token below is randomly generated, not a documentation sample - gitleaks allowlists
 # well-known examples such as AKIAIOSFODNN7EXAMPLE and would report a false pass.

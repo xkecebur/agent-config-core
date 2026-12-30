@@ -3,14 +3,15 @@
 Hooks exist for the rules that must hold **every time**. A model can forget to scan for
 secrets; a hook cannot. If a rule only matters sometimes, it belongs in a module instead.
 
-Three of these are agent-native (the agent runs them around its own tool calls). The
-fourth runs at the git layer and therefore works with any assistant, or none.
+Four of these are agent-native (the agent runs them around its own tool calls). The
+last runs at the git layer and therefore works with any assistant, or none.
 
 | Hook | Fires | Decision |
 |---|---|---|
 | `format-file.sh` | After the agent writes or edits a file | Formats, returns lint output |
 | `guard-secrets.sh` | Before a shell command containing `git commit` | **Blocks** on a gitleaks finding |
 | `guard-destructive.sh` | Before any shell command | **Asks** for confirmation |
+| `load-modules.sh` | Before a file or shell tool call, and on each prompt | **Holds** the call until the matching module is loaded |
 | `git/pre-commit` | `git commit`, any client | **Blocks** on a gitleaks finding |
 
 ## Requirements
@@ -63,6 +64,19 @@ Copy the scripts somewhere stable and reference them by absolute path in
         "hooks": [
           { "type": "command", "command": "/absolute/path/hooks/guard-secrets.sh", "timeout": 30 },
           { "type": "command", "command": "/absolute/path/hooks/guard-destructive.sh", "timeout": 10 }
+        ]
+      },
+      {
+        "matcher": "Read|Edit|Write|Bash",
+        "hooks": [
+          { "type": "command", "command": "/absolute/path/hooks/load-modules.sh", "timeout": 10 }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "/absolute/path/hooks/load-modules.sh", "timeout": 10 }
         ]
       }
     ]
@@ -135,7 +149,36 @@ your guard into a no-op without any error. Test with a real secret, not with a c
 Note also that gitleaks allowlists well-known documentation samples — `AKIAIOSFODNN7EXAMPLE`
 from the AWS docs will **not** trigger a finding. Test with a realistic random value.
 
+## Module loader
+
+`load-modules.sh` exists because description matching
+[skips modules](../README.md#description-match-is-not-reliable-on-its-own). It went through two
+versions, and the first is worth knowing about before you write something similar:
+
+1. **A reminder** (`additionalContext`: "these skills cover this file, load them"). It worked in
+   short edit tasks. In the first real investigation it fired five times and was ignored five times.
+2. **A hold** (`permissionDecision: "deny"`, with the reason naming the skill to load). The agent
+   loads the skill and repeats the call.
+
+What it does not do:
+
+- **Subagents** are reminded, never held, because they may not have the Skill tool.
+- **It fails open.** Missing `jq`, a bad payload, or a module that is not installed lets the call
+  through, and a module is held for at most two rounds. It is a routing aid, not a guard.
+- **It costs tokens:** one denied call, plus the module you wanted loaded anyway.
+- Loading is detected in the session transcript, whose format is internal to Claude Code. If that
+  changes, the visible symptom is two holds per module and then normal behaviour.
+
+It looks for modules in `~/.claude/skills/` and in the project's `.claude/skills/`. Keep
+`load-modules.conf` next to the script, or point `LOAD_MODULES_CONF` at your own copy.
+
 ## Tuning
+
+**Module loader** — every rule is a line in `hooks/load-modules.conf`. Move a module from
+`explore` to `edit` if it interrupts plain reading, and add prompt patterns in the language you
+actually write in: the shipped ones are English only. Calibrate them against your own past
+prompts. Single words such as "timeout" or "bug" match far more ordinary requests than problems,
+which is why the shipped rule needs two signals.
 
 **Destructive guard** — patterns live in `hooks/guard-destructive.sh` as a list of
 `check '<regex>' "<label>"` lines. Add your own, or remove ones that fire too often in your

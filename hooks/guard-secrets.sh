@@ -16,7 +16,7 @@ payload=$(cat)
 cmd=$(printf '%s' "$payload" | jq -r '.tool_input.command // empty' 2>/dev/null)
 # Deliberately permissive (e.g. `git -C dir commit`, `git log --grep=commit`): a false
 # positive costs one extra scan, a false negative leaks a secret into history.
-printf '%s' "$cmd" | grep -Eq '\bgit\b[^|;&]*\bcommit\b' || exit 0
+grep -Eq '\bgit\b[^|;&]*\bcommit\b' <<<"$cmd" || exit 0
 
 command -v gitleaks >/dev/null 2>&1 || exit 0
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || exit 0
