@@ -17,6 +17,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   its origin, diffing against a working sibling, and stopping after three failed fixes
 - `THIRD-PARTY-NOTICES.md`: attribution for ideas adapted from obra/superpowers (MIT)
 
+### Fixed
+- README: the Claude Code adapter was marked verified without saying that description matching
+  can fail to select a module; measured numbers added
+- README: stale module count, and four modules missing from the maturity table
+- CONTRIBUTING: described fingerprint suppression that `.gitleaksignore` no longer uses
+
 ## [0.1.1] - 2026-12-07
 
 ### Added

@@ -111,7 +111,7 @@ def opencode(mods, out: Path, constitution: str) -> None:
 
     opencode.json has an `instructions` field that accepts globs, which looks like the
     obvious home for modules. It is the wrong one: those files are loaded as instructions,
-    so all 14 modules would be resident on every request - the exact cost this repository
+    so every module would be resident on every request - the exact cost this repository
     exists to avoid. Subagents are the only opencode mechanism selected per task from a
     description, so they are the honest analogue of a Claude Code skill.
 
