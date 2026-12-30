@@ -137,7 +137,7 @@ Hook installation per agent is documented in [docs/hooks.md](docs/hooks.md).
 
 ```
 AGENTS.md              constitution - cross-domain rules only
-core/modules/          14 modules - the single source of truth
+core/modules/          the modules - the single source of truth
 hooks/                 3 agent-native hooks + git/pre-commit
 scripts/build.sh       core -> dist/<agent>/
 scripts/render.py      one function per agent
@@ -165,19 +165,33 @@ assumed:
 
 | Agent | Format | Selection mechanism | Hooks | Status |
 |---|---|---|---|---|
-| Claude Code | `skills/<name>/SKILL.md` + `CLAUDE.md` | description match | Native | **Verified** |
+| Claude Code | `skills/<name>/SKILL.md` + `CLAUDE.md` | description match | Native | **Verified** — modules load, but [selection can miss](#description-match-is-not-reliable-on-its-own) |
 | Cursor | `.cursor/rules/*.mdc` | glob auto-attach | git-level only | Generated, not yet verified in-editor |
 | GitHub Copilot | `.github/instructions/*.instructions.md` | `applyTo` path scope | git-level only | Generated, not yet verified in-editor |
 | Windsurf | `.windsurf/rules/*.md` | trigger mode | git-level only | Generated, not yet verified in-editor |
 | opencode | `.opencode/agents/*.md` + `AGENTS.md` | subagent description match | git-level only | Generated, not yet verified in-editor |
 | **Agent Skills standard** | `.agents/skills/<name>/SKILL.md` + `AGENTS.md` | progressive disclosure on description | git-level only | Generated, not yet verified in a client |
 
+#### Description match is not reliable on its own
+
+"Verified" above means the files are discovered and load correctly when invoked. It does not
+mean the right module gets picked. Measured on the maintainer's own Claude Code setup over
+about 30 days, with these modules' local counterparts installed:
+
+- 24 sessions edited Java; **none** loaded `java-backend`
+- Of 21 domain-module loads, 18 came after the user explicitly asked for skills to be loaded
+
+One person's setup, session logs matched by file extension and keyword, so treat it as a
+warning rather than a benchmark. The practical advice: check that a module actually loaded,
+and name it (`/java-backend`) when it matters. Selection in the other agents has not been
+measured at all.
+
 Only Claude Code supports agent-native hooks today. For every other agent, install
 `hooks/git/pre-commit` — it runs at the git layer and therefore works everywhere.
 
 One adapter note worth stating, since it looks like a mistake otherwise: opencode's
 `opencode.json` has an `instructions` field that accepts globs, which seems like the
-natural home for modules. It is not — those files load as instructions, so all 14 would
+natural home for modules. It is not — those files load as instructions, so every module would
 sit in context on every request, which is the exact cost this repo exists to remove.
 Subagents are opencode's only description-selected mechanism. The trade-off is that a
 subagent answers from its own context rather than adding knowledge to the conversation
@@ -227,7 +241,7 @@ before adopting it.
 | Status | Modules |
 |---|---|
 | Daily use | `java-backend`, `pg-review`, `pr-review`, `security-audit`, `lsp-tooling` |
-| Newer, less exposure | `backend-patterns`, `debugging`, `go-backend`, `node-backend`, `python-backend`, `php-backend`, `db-operations`, `iac-review`, `devops-pipeline`, `blue-team-detection` |
+| Newer, less exposure | `backend-patterns`, `debugging`, `go-backend`, `node-backend`, `python-backend`, `php-backend`, `db-operations`, `iac-review`, `devops-pipeline`, `blue-team-detection`, `api-contract`, `auth-implementation`, `css-styling`, `frontend-quality` |
 
 The per-language modules were written to a consistent bar — each one names the failure mode
 that specific runtime produces, not generic advice with the language's name attached. But

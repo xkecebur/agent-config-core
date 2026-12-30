@@ -122,9 +122,9 @@ echo '{"tool_name":"Bash","tool_input":{"command":"terraform destroy"}}' \
 `./scripts/validate.sh` runs the full set. See [docs/hooks.md](docs/hooks.md) for details.
 
 Test fixtures that look like real credentials (used to prove the secret guards fire) are
-allowlisted in `.gitleaksignore` by fingerprint. Those fingerprints include line numbers, so
-editing the surrounding file invalidates them and turns CI red — regeneration steps are in a
-comment at the top of that file. **Never add a real finding there. Rotate the credential.**
+suppressed with an inline `# gitleaks:allow` comment on the offending line, not by fingerprint
+in `.gitleaksignore`: fingerprints embed line numbers and break on unrelated edits. **Never
+suppress a real finding. Rotate the credential.**
 
 ## Licensing
 
