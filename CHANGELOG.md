@@ -21,7 +21,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 - `guard-destructive.sh` and `guard-secrets.sh` missed a match early in a very long command:
-  `grep -q` exited first, and under `pipefail` the broken pipe read as "no match". **Reinstall
+  `grep -q` exited first, and under `pipefail` the broken pipe read as "no match". On Linux the
+  destructive guard also failed outright on commands over 128 KB. **Reinstall
   both hooks if you copied them**
 - README: the Claude Code adapter was marked verified without saying that description matching
   can fail to select a module; measured numbers added
