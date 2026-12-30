@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-This project is at **v0.1** and is developed on `master`. Fixes land on `master`; there are
+This project is at **v0.2** and is developed on `master`. Fixes land on `master`; there are
 no maintained release branches yet.
 
 ## What counts as a vulnerability here
