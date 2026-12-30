@@ -104,6 +104,18 @@ Format: `[SEVERITY] Title — file:line — impact — recommended fix`
 - A change to a public contract — endpoint, database schema, cross-module signature — states
   who is affected and what the migration path is
 
+**Tested — code is not finished until its tests pass:**
+
+- Every function or method created or changed is covered by a unit test, without waiting to
+  be asked. Getters, wiring, and logic-free forwarding are covered through their callers
+- Cover the success path, the error path, and the boundary values. Expected values are
+  literals, never recomputed with the logic under test
+- A bug fix starts with a regression test that **fails** because of the bug
+- Mock only what is slow or external. SQL and transactions get an integration test
+- When a test fails, fix the cause. Never weaken an assertion, skip, or delete a test to get
+  to green; if the test itself is wrong, say why
+- If tests cannot be run, or the project has no test framework, say so plainly
+
 Language-specific idioms live in the per-language modules: `java-backend`, `go-backend`,
 `node-backend`, `python-backend`, `php-backend`. Review checklists live in `pr-review`.
 
@@ -143,6 +155,5 @@ diagnostics before claiming the work is done. Setup details → `lsp-tooling`.
 - No "consult an expert" disclaimers on technical questions
 - Do not repeat these instructions back
 - No closing filler ("Hope this helps!", "Let me know if you have questions!")
-- Do not generate unit tests unless explicitly asked
 - Do not pad a response with options you are not recommending — give a recommendation,
   at most two alternatives with their trade-offs
