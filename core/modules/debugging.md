@@ -56,6 +56,16 @@ Three axes to bisect on — take the cheapest first:
 
 Bisecting by layer is almost always faster than reading the whole call path top-down.
 
+Three situations have a faster route than bisecting one point at a time:
+
+- **Several components in a chain** (gateway → service → broker → database, or CI → build →
+  deploy): observe **every** boundary in one run — what went in, what came out, which
+  configuration was actually read. That run names the broken link; investigate only that one.
+- **A bad value surfaces deep in the stack:** walk backwards. Who passed it, and where did
+  they get it? Fix it where it first became wrong, not where it finally threw.
+- **A similar path works** (another endpoint, consumer, or provider): diff the two and list
+  **every** difference, including the ones that look irrelevant.
+
 ### 4. Use the language server, not guesswork
 
 Prefer language server queries over text search: `file:line` results, no false positives
@@ -97,6 +107,7 @@ ones that make the *next* incident diagnosable — see `blue-team-detection`.
 Before calling it done:
 
 - [ ] The original reproduction now passes — **executed**, not assumed
+- [ ] A regression test exists and was **seen failing without the fix**
 - [ ] The cause states as one causal sentence, not "it stopped erroring"
 - [ ] Non-deterministic bugs: run repeatedly, not once
 - [ ] Relevant tests, build, and lint run; results reported as they are — if something
@@ -119,6 +130,7 @@ Before calling it done:
 | Keeping the first attempt after finding the real cause | An unneeded workaround stays as dead weight that the next reader assumes is load-bearing. Revert it in the same fix |
 | Empty catch or recover to silence an error | Destroys the evidence; the next failure is undiagnosable |
 | Deleting or skipping the failing test | The test is doing its job |
+| A fixed `sleep` in a flaky async test | It guesses a duration and fails again on a slower CI runner. Wait for the condition, with a deadline and a message naming what never happened |
 | Retry as a cure for a logic bug | Hides the cause and doubles the side effects when the operation is not idempotent |
 | Blaming the library or compiler first | It is nearly always your own code. Suspect the library only with a minimal reproduction in hand |
 | Claiming it is fixed without running anything | Not acceptable — verify first |
@@ -132,6 +144,9 @@ Stop investigating and ask when:
 - It needs access you do not have (production logs, a dashboard, one user's data)
 - Two or three strong hypotheses have died without narrowing anything — report what has been
   eliminated instead of quietly continuing to guess
+- Three fixes have failed, or each fix surfaces a new problem elsewhere — the design is the
+  likely defect (shared state, coupling, a misplaced transaction boundary). Discuss that
+  before attempting a fourth
 - The fix requires a destructive or hard-to-undo action (mutating production data, dropping
   or altering a large table, force push)
 

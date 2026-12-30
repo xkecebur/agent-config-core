@@ -71,6 +71,46 @@ produces noise. Details in `java-backend`.
 - [ ] Dependency injection rather than hardcoded instantiation
 - [ ] No N+1 query pattern
 
+## Tests
+
+For each test in the diff ask: **which production change would make this fail?** If there is
+no answer, the test protects nothing.
+
+**Coverage**
+
+- [ ] Every created or changed function with logic is tested; getters and wiring through callers
+- [ ] Error paths and boundaries too — empty, null, zero, negative, duplicate, unauthorized
+- [ ] A bug fix carries a regression test that fails without the fix
+- [ ] SQL, constraints, and transactions run against a real database, not a mocked repository
+
+**Quality**
+
+- [ ] Expected values are literals, not produced by the function or helper under test
+- [ ] Assertions check a result or side effect, not merely "did not throw", non-null, or that
+      a mock exists
+- [ ] Mocks only for slow or external calls, shaped like the complete real response
+- [ ] Assertions actually execute: `Mono`/`Flux` through `StepVerifier`, promises awaited,
+      goroutines joined before the test returns
+- [ ] No fixed `sleep`, order dependence, wall clock, or outside network
+
+**Existing tests changed by the diff — read these most carefully.** This is where a failure
+gets hidden rather than fixed:
+
+- [ ] A loosened assertion, deletion, or skip (`@Disabled`, `t.Skip`, `it.skip`,
+      `pytest.mark.skip`) is justified by an intended behaviour change
+- [ ] Updated snapshots and golden files were read, not regenerated until green
+
+**Mutate the most important logic mentally:** invert the condition, drop a side effect, return
+an empty value. If nothing would fail, report that specific unprotected behaviour, not "low
+coverage".
+
+| Finding | Severity |
+|---|---|
+| Money, auth, or data-integrity path with no test | High |
+| Test weakened or skipped to hide a failure | High |
+| Other logic untested, or a test that cannot fail | Medium |
+| Test tidiness | Low |
+
 ## Output format
 
 ```

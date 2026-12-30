@@ -5,6 +5,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- **Constitution: unit tests are now required for every created or changed function**, reversing
+  the earlier "do not generate unit tests unless explicitly asked". Projects that relied on the
+  old rule should override it in their own `AGENTS.md`
+
+### Added
+- `pr-review`: test section — coverage, assertions that cannot fail, weakened or skipped tests,
+  and a severity table for test findings
+- `debugging`: observing every boundary in a multi-component chain, tracing a bad value back to
+  its origin, diffing against a working sibling, and stopping after three failed fixes
+- `THIRD-PARTY-NOTICES.md`: attribution for ideas adapted from obra/superpowers (MIT)
+
 ## [0.1.1] - 2026-12-07
 
 ### Added
