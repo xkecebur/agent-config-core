@@ -15,9 +15,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   and a severity table for test findings
 - `debugging`: observing every boundary in a multi-component chain, tracing a bad value back to
   its origin, diffing against a working sibling, and stopping after three failed fixes
+- `load-modules.sh` hook with `load-modules.conf`: holds a matching tool call until the module
+  covering that work is loaded, for Claude Code. Not active until wired in, see `docs/hooks.md`
 - `THIRD-PARTY-NOTICES.md`: attribution for ideas adapted from obra/superpowers (MIT)
 
 ### Fixed
+- `guard-destructive.sh` and `guard-secrets.sh` missed a match early in a very long command:
+  `grep -q` exited first, and under `pipefail` the broken pipe read as "no match". **Reinstall
+  both hooks if you copied them**
 - README: the Claude Code adapter was marked verified without saying that description matching
   can fail to select a module; measured numbers added
 - README: stale module count, and four modules missing from the maturity table

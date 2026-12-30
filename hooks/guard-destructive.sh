@@ -15,7 +15,7 @@ matched=""
 
 check() {
 	# $1 = extended regex (case-insensitive), $2 = label
-	printf '%s' "$cmd" | grep -Eiq "$1" && matched="$2"
+	grep -Eiq "$1" <<<"$cmd" && matched="$2"
 }
 
 # --- Database ---

@@ -109,6 +109,7 @@ context it consumes — if a module could not be wrong, it should not be there.
 | `format-file.sh` | After the agent writes a file | Formats by extension, returns lint output to the agent. Self-detecting: uninstalled tools are skipped, so it gains capability as you install more |
 | `guard-secrets.sh` | Before a `git commit` command | Scans staged changes with gitleaks, blocks on a finding |
 | `guard-destructive.sh` | Before any shell command | Asks for confirmation on `DROP TABLE`, `terraform destroy`, `kubectl delete`, force push, `dd`, and similar |
+| `load-modules.sh` | Before a file or shell tool call, and on each prompt | Holds the call until the module covering that work is loaded. Rules in `load-modules.conf` |
 | `git/pre-commit` | git layer | Same secret guard, agent-independent — protects you even when a teammate uses a different assistant |
 
 One field note worth repeating: `gitleaks protect --staged` was the documented way to scan
@@ -138,7 +139,7 @@ Hook installation per agent is documented in [docs/hooks.md](docs/hooks.md).
 ```
 AGENTS.md              constitution - cross-domain rules only
 core/modules/          the modules - the single source of truth
-hooks/                 3 agent-native hooks + git/pre-commit
+hooks/                 4 agent-native hooks + git/pre-commit
 scripts/build.sh       core -> dist/<agent>/
 scripts/render.py      one function per agent
 scripts/install.sh     copy a built adapter into a project
@@ -183,7 +184,8 @@ about 30 days, with these modules' local counterparts installed:
 
 One person's setup, session logs matched by file extension and keyword, so treat it as a
 warning rather than a benchmark. The practical advice: check that a module actually loaded,
-and name it (`/java-backend`) when it matters. Selection in the other agents has not been
+name it (`/java-backend`) when it matters, or install the
+[`load-modules.sh` hook](docs/hooks.md#module-loader), which enforces it. Selection in the other agents has not been
 measured at all.
 
 Only Claude Code supports agent-native hooks today. For every other agent, install
