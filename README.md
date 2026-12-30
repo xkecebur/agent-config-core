@@ -261,18 +261,28 @@ value depends on the language module it is paired with.
 
 ## Security scan
 
-Scanned with [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector)
-v2.13.9 on 2026-12-07 — static analyzers only (`--no-llm`); the LLM
-semantic stage was not run. Scope: `core/modules/`, `hooks/`,
-`scripts/`, and the generated `dist/` output.
+The v0.2.0 tag was scanned with [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector)
+v2.14.0 on 2026-12-30 — static analyzers only (`--no-llm`); the LLM semantic stage was not
+run. Scope: every tracked file, plus the generated `dist/claude-code/skills`.
 
-Result: no malicious content. All 35 findings in tracked files were
-reviewed by hand and are false positives — the scanner matches the
-patterns the modules teach agents to avoid (`privileged: true`, a
-`curl evil.sh | sh` injection example, `git push --force` in the
-destructive-command guard).
+Result: no malicious content. All 41 findings were reviewed by hand and are false positives.
+`load-modules.sh`, new in this release, has none.
 
-Rerun: `skillspector scan dist/claude-code/skills --recursive --no-llm`
+| Where | Findings | What matched |
+|---|---|---|
+| `core/modules/` | 12 | Patterns the modules teach agents to avoid, such as `privileged: true` or a `curl evil.sh \| sh` injection example |
+| `hooks/`, `scripts/` | 8 | The destructive commands the guard looks for, a fake token that tests the secret guard, comments |
+| README, docs, CI, other | 21 | `sudo` in install steps, CI downloads verified by SHA-256, this section's own examples |
+
+Expect alarming numbers if you scan it yourself: the scanner rates the whole repository
+100/100, and `hooks/` 62/100 with "do not install", because it matches text and cannot tell a
+guard against `git push --force` from a use of it. The highest-scoring single skill is
+`security-audit` at 48/100. It also reports partial coverage, one expression each in
+`devops-pipeline.md`, `guard-secrets.sh`, and `validate.sh` that its parser could not resolve.
+Read the hooks before installing them; they are short.
+
+Rerun: `skillspector scan . --no-llm`, or
+`skillspector scan dist/claude-code/skills --recursive --no-llm`
 
 ---
 
