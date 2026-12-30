@@ -237,7 +237,7 @@ most useful contribution.
 ## Maturity
 
 Honest per-module status. "Daily use" means the content came out of real work; "newer" means
-it is sound but has had less exposure. Treat the whole repo as **v0.1** and read a module
+it is sound but has had less exposure. Treat the whole repo as **v0.2** and read a module
 before adopting it.
 
 | Status | Modules |

@@ -5,6 +5,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-30
+
+### Security
+- **Reinstall `guard-destructive.sh` and `guard-secrets.sh` if you copied them.** Both could miss
+  a match early in a very long command: `grep -q` exited first, and under `pipefail` the broken
+  pipe read as "no match", so the command went through unchecked. On Linux the destructive
+  guard also failed outright on commands over 128 KB
+
 ### Changed
 - **Constitution: unit tests are now required for every created or changed function**, reversing
   the earlier "do not generate unit tests unless explicitly asked". Projects that relied on the
@@ -20,10 +28,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `THIRD-PARTY-NOTICES.md`: attribution for ideas adapted from obra/superpowers (MIT)
 
 ### Fixed
-- `guard-destructive.sh` and `guard-secrets.sh` missed a match early in a very long command:
-  `grep -q` exited first, and under `pipefail` the broken pipe read as "no match". On Linux the
-  destructive guard also failed outright on commands over 128 KB. **Reinstall
-  both hooks if you copied them**
 - README: the Claude Code adapter was marked verified without saying that description matching
   can fail to select a module; measured numbers added
 - README: stale module count, and four modules missing from the maturity table
@@ -151,6 +155,7 @@ First public release. Extracted from a working single-agent setup and generalise
   Micronaut, Vert.x, Helidon, and Ktor entries are researched rather than lived, and stay
   limited to detection markers and each framework's known failure modes.
 
-[Unreleased]: https://github.com/xkecebur/agent-config-core/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/xkecebur/agent-config-core/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/xkecebur/agent-config-core/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/xkecebur/agent-config-core/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/xkecebur/agent-config-core/releases/tag/v0.1.0
